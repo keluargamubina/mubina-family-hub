@@ -43,7 +43,7 @@ Deno.serve(async req=>{
   const member=await fetch(url+"/rest/v1/family_members?select=user_id&user_id=eq."+encodeURIComponent(u.id)+"&limit=1",{headers:authHeaders,signal:AbortSignal.timeout(8000)});
   if(!member.ok||!(await member.json()).length)return reply({error:"Akses keluarga diperlukan"},403);
   const response=await fetch(SOURCE,{headers:{"Accept":"text/html","Cache-Control":"no-cache"},signal:AbortSignal.timeout(15000),redirect:"error"});
-  if(!response.ok)throw Error("Situs ANTAM tidak dapat diakses");
+  if(!response.ok)throw Error("Situs ANTAM tidak dapat diakses (HTTP "+response.status+")");
   return reply(parse(await response.text()));
- }catch(e){return reply({error:e instanceof Error?e.message:"Harga belum dapat diambil"},502)}
+ }catch(e){const message=e instanceof Error?e.message:"Harga belum dapat diambil";console.error("ANTAM refresh failed:",message);return reply({error:message},502)}
 });
