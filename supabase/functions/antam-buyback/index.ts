@@ -5,11 +5,19 @@ const cors = {"Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Headers
 function reply(data:unknown,status=200){return new Response(JSON.stringify(data),{status,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}})}
 function parse(payload:any){
  const d=payload?.data;
- if(payload?.project!=="finance:antam"||d?.metal!=="gold"||d?.dataset!=="buyback"||d?.currency!=="IDR"||d?.provider!=="antam")throw Error("Respons Zapi bukan harga buyback emas ANTAM dalam rupiah");
- const price=d.pricePerGram;
- if(!Number.isSafeInteger(price)||price<100000||price>100000000)throw Error("Nominal buyback tidak valid");
+ const norm=(v:unknown)=>typeof v==="string"?v.trim().toLowerCase():"";
+ const safe=(v:unknown)=>typeof v==="string"&&/^[a-zA-Z0-9_:\- ]{1,60}$/.test(v)?v:typeof v;
+ const keys=(v:any)=>v&&typeof v==="object"?Object.keys(v).filter(k=>/^[a-zA-Z0-9_]{1,50}$/.test(k)).slice(0,30).join(","):"none";
+ const diagnostic=()=> " [project="+safe(payload?.project)+", metal="+safe(d?.metal)+", dataset="+safe(d?.dataset)+", currency="+safe(d?.currency)+", provider="+safe(d?.provider)+", data keys="+keys(d)+", root keys="+keys(payload)+"]";
+ if(norm(payload?.project)!=="finance:antam"||!d||typeof d!=="object"||Array.isArray(d))throw Error("Format Zapi tidak dikenali"+diagnostic());
+ for(const [k,expected] of [["metal","gold"],["dataset","buyback"],["currency","idr"],["provider","antam"]]){
+  if(d[k]!=null&&norm(d[k])!==expected)throw Error("Metadata Zapi berbeda: "+k+diagnostic());
+ }
+ const raw=d.pricePerGram;
+ const price=typeof raw==="string"&&/^\d{6,8}$/.test(raw)?Number(raw):raw;
+ if(!Number.isSafeInteger(price)||price<100000||price>100000000)throw Error("Nominal buyback tidak tersedia atau tidak valid"+diagnostic());
  const stamp=Date.parse(payload.timestamp);
- if(!Number.isFinite(stamp)||stamp>Date.now()+300000||Date.now()-stamp>86400000)throw Error("Data Zapi terlalu lama atau waktu tidak valid");
+ if(!Number.isFinite(stamp)||stamp>Date.now()+300000||Date.now()-stamp>86400000)throw Error("Data Zapi terlalu lama atau waktu tidak valid"+diagnostic());
  const date=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Makassar",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(stamp));
  return {price,price_date:date,source:SOURCE,fetched_at:new Date(stamp).toISOString(),date_kind:"provider_timestamp"};
 }
