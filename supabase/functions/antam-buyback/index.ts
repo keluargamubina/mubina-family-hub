@@ -9,7 +9,7 @@ function parse(payload:any){
  const safe=(v:unknown)=>typeof v==="string"&&/^[a-zA-Z0-9_:\- ]{1,60}$/.test(v)?v:typeof v;
  const keys=(v:any)=>v&&typeof v==="object"?Object.keys(v).filter(k=>/^[a-zA-Z0-9_]{1,50}$/.test(k)).slice(0,30).join(","):"none";
  const diagnostic=()=> " [project="+safe(payload?.project)+", metal="+safe(d?.metal)+", dataset="+safe(d?.dataset)+", currency="+safe(d?.currency)+", provider="+safe(d?.provider)+", data keys="+keys(d)+", root keys="+keys(payload)+"]";
- if(norm(payload?.project)!=="finance:antam"||!d||typeof d!=="object"||Array.isArray(d))throw Error("Format Zapi tidak dikenali"+diagnostic());
+ if(!["finance:antam","finance:antam:buyback"].includes(norm(payload?.project))||!d||typeof d!=="object"||Array.isArray(d))throw Error("Format Zapi tidak dikenali"+diagnostic());
  for(const [k,expected] of [["metal","gold"],["dataset","buyback"],["currency","idr"],["provider","antam"]]){
   if(d[k]!=null&&norm(d[k])!==expected)throw Error("Metadata Zapi berbeda: "+k+diagnostic());
  }
