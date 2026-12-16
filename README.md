@@ -28,3 +28,11 @@ Existing Supabase project and authorized family accounts are required. Keep API 
 ## Known limitations
 This release passed JavaScript syntax and JSON parsing checks; live database transactions, browser rendering, API availability and iPhone installation are not certified by those checks.
 Prayer reminders require the app to be open; no background push notification. Internet is required for data access. Backup JSON is unencrypted and covers records visible to the active account; it is not a full database dump. Recovery writes are available only for Little Learners; other modules are comparison-only. Recipe Bank, Cookpad integration and menu recommendations are deferred. Religious source verification remains an ongoing content review.
+
+## v2.0 UX overhaul (code complete for current scope; acceptance pending)
+- Mobile sheets, optional sections, ingredient rows, separate deposit/withdraw selection, quick amounts, save feedback, and cancel guards.
+- Action-first dashboard with compact daily routines and attention items; savings separated into monthly deposits, goals/gold, and review; grouped kitchen purchases and stock alerts; learning library/detail views; daily/weekly/monthly integrated calendar; structured child growth entries and routine view.
+- Little Learners: four navigation groups, account display preferences, larger touch targets.
+- Draft recovery for new family-record forms and learning notes/links during the browser session; edit conflict checks for family records. Existing Supabase data/schema retained. No new migration.
+- Acceptance pending: actual iPhone keyboard/bottom sheet, screen reader/contrast, learning autosave and concurrent changes, actual purchase and deposit RPCs, calendar/filter navigation, Little Learners saves, both accounts and private records. No claim of full accessibility conformance or live integration test.
+- Background reminders, full offline database, and financial recovery remain out of scope. Preferences are local per account/device. Some specialized dialogs and browser confirmations remain.
